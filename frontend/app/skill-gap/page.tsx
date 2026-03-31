@@ -48,7 +48,7 @@ export default function SkillGapPage() {
 
     const skillsCount = scannedData?.skills?.length || 0;
     const missingCount = scannedData?.missing?.length || 0;
-    const matchVal = Math.round((skillsCount / (skillsCount + missingCount)) * 100) || 0;
+    const matchVal = scannedData?.resume_score || Math.round((skillsCount / (skillsCount + missingCount)) * 100) || 0;
 
     return (
         <div className="flex h-screen bg-slate-50 text-slate-800 font-sans overflow-hidden relative">
@@ -82,7 +82,12 @@ export default function SkillGapPage() {
                         {/* 🏆 Section 1: Role Overview */}
                         <div className="relative bg-white p-8 rounded-[32px] border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:flex-row gap-10 items-center justify-between">
                             <div className="relative z-10 space-y-4 max-w-lg text-center lg:text-left">
-                                <span className="px-3 py-1 bg-indigo-50 text-indigo-600 text-[10px] font-extrabold uppercase tracking-[.2em] rounded-full border border-indigo-100">AI Role Analysis</span>
+                                <div className="flex flex-col sm:flex-row items-center gap-3 mb-2">
+                                    <span className="px-3 py-1 bg-indigo-50 text-indigo-600 text-[10px] font-extrabold uppercase tracking-[.2em] rounded-full border border-indigo-100 whitespace-nowrap">AI Role Analysis</span>
+                                    {scannedData?.experience_level && (
+                                        <span className="px-3 py-1 bg-amber-50 text-amber-700 text-[10px] font-extrabold uppercase tracking-[.2em] rounded-full border border-amber-100 whitespace-nowrap">Level: {scannedData.experience_level}</span>
+                                    )}
+                                </div>
                                 <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">{selectedRole}</h1>
                                 <p className="text-slate-500 font-medium text-lg leading-relaxed">{scannedData?.industry_gap || 'Analysis of your resume against current 2025 industry standards.'}</p>
                             </div>
@@ -214,8 +219,8 @@ export default function SkillGapPage() {
                                         <div className="h-px bg-white/10" />
                                         <div className="space-y-4">
                                             <h4 className="text-white text-sm font-bold flex items-center gap-2"><Award size={16} className="text-sky-400" /> Quick Projects</h4>
-                                            {(scannedData?.projects?.slice(0, 2) || []).map((proj: string, i: number) => (
-                                                <div key={i} className="text-indigo-200 text-[13px] leading-relaxed font-medium pb-4 border-b border-white/5 last:border-0">{proj}</div>
+                                            {(scannedData?.projects?.slice(0, 2) || []).map((proj: any, i: number) => (
+                                                <div key={i} className="text-indigo-200 text-[13px] leading-relaxed font-medium pb-4 border-b border-white/5 last:border-0">{proj.title || proj}</div>
                                             ))}
                                         </div>
                                     </div>

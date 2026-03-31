@@ -529,10 +529,10 @@ function AnalysisCard({ data }: { data: any }) {
                                 {data.domain || 'General'} Track
                             </span>
                             <span className="px-2.5 py-1 bg-white/20 backdrop-blur-sm text-white text-xs font-bold rounded-full border border-white/30 flex items-center gap-1">
-                                <CheckCircle2 size={11} /> {(data.skills || []).length} Skills Found
+                                <Award size={11} /> {data.experience_level || 'Junior'} Level
                             </span>
-                            <span className="px-2.5 py-1 bg-white/20 backdrop-blur-sm text-white text-xs font-bold rounded-full border border-white/30 flex items-center gap-1">
-                                <TrendingUp size={11} /> {(data.suggested_skills || []).length} Skills Suggested
+                            <span className="px-2.5 py-1 bg-amber-400 text-indigo-900 text-xs font-black rounded-full border border-amber-300 flex items-center gap-1 shadow-lg shadow-amber-500/20">
+                                <Star size={11} className="fill-current" /> {data.resume_score || 0}/100 Score
                             </span>
                         </div>
                     </div>
@@ -579,11 +579,18 @@ function AnalysisCard({ data }: { data: any }) {
                                     <h4 className="font-bold text-slate-700 text-xs flex items-center gap-2 mb-3">
                                         <Lightbulb size={14} className="text-amber-500" /> Recommended Projects
                                     </h4>
-                                    <div className="space-y-2">
-                                        {data.projects.map((project: string, idx: number) => (
-                                            <div key={idx} className="flex gap-3 items-start bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 p-3 rounded-xl">
-                                                <div className="w-6 h-6 shrink-0 bg-amber-500 text-white text-[10px] font-extrabold rounded-lg flex items-center justify-center">{idx + 1}</div>
-                                                <span className="text-slate-700 text-[13px] font-medium leading-snug">{project}</span>
+                                    <div className="space-y-3">
+                                        {data.projects.map((project: any, idx: number) => (
+                                            <div key={idx} className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 p-4 rounded-xl group hover:shadow-md transition-all">
+                                                <div className="flex items-center justify-between mb-1.5">
+                                                    <h5 className="font-bold text-amber-900 text-sm">{project.title || project}</h5>
+                                                    {project.difficulty && (
+                                                        <span className="text-[9px] font-black uppercase text-amber-600 bg-white px-2 py-0.5 rounded-md border border-amber-100">{project.difficulty}</span>
+                                                    )}
+                                                </div>
+                                                <p className="text-slate-600 text-[12px] leading-relaxed italic">
+                                                    {project.description || 'Recommended project to build your portfolio.'}
+                                                </p>
                                             </div>
                                         ))}
                                     </div>

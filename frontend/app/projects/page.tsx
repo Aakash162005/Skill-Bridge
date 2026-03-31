@@ -66,6 +66,8 @@ export default function ProjectsPage() {
     const [activeFilter, setActiveFilter] = useState('All');
     const [selectedProject, setSelectedProject] = useState<typeof PROJECTS[0] | null>(null);
 
+    const [scannedData, setScannedData] = useState<any>(null);
+
     useEffect(() => {
         const storedUser = localStorage.getItem('skillbridge_user');
         if (storedUser) {
@@ -78,11 +80,20 @@ export default function ProjectsPage() {
                 }
             } catch (e) { }
         }
+
+        const storedScanned = localStorage.getItem('skillbridge_scanned_skills');
+        if (storedScanned) {
+            try {
+                setScannedData(JSON.parse(storedScanned));
+            } catch (e) { }
+        }
     }, []);
 
+    const projects = scannedData?.projects || [];
+
     const filteredProjects = activeFilter === 'All'
-        ? PROJECTS
-        : PROJECTS.filter(p => p.difficulty === activeFilter || p.skills.includes(activeFilter));
+        ? projects
+        : projects.filter((p: any) => p.difficulty === activeFilter || (p.skills && p.skills.includes(activeFilter)));
 
     return (
         <div className="flex h-screen bg-slate-50 text-slate-900 font-sans overflow-hidden relative">
@@ -141,20 +152,19 @@ export default function ProjectsPage() {
                             </div>
                         </div>
 
-                        {/* 🧱 3. Project Cards Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {filteredProjects.map(project => (
-                                <div key={project.id} className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl hover:border-indigo-200 transition-all duration-300 flex flex-col group overflow-hidden">
+                            {filteredProjects.map((project: any, idx: number) => (
+                                <div key={idx} className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl hover:border-indigo-200 transition-all duration-300 flex flex-col group overflow-hidden">
 
                                     {/* Card Header Pattern */}
-                                    <div className={`h-24 bg-gradient-to-br w-full relative overflow-hidden ${project.color === 'indigo' ? 'from-indigo-500 to-indigo-700' :
-                                        project.color === 'emerald' ? 'from-emerald-400 to-emerald-600' :
+                                    <div className={`h-24 bg-gradient-to-br w-full relative overflow-hidden ${idx % 3 === 0 ? 'from-indigo-500 to-indigo-700' :
+                                        idx % 3 === 1 ? 'from-emerald-400 to-emerald-600' :
                                             'from-rose-400 to-rose-600'
                                         }`}>
                                         <div className="absolute -right-6 -top-6 w-24 h-24 bg-white/10 rounded-full blur-xl" />
                                         <div className="absolute -left-6 -bottom-6 w-16 h-16 bg-black/10 rounded-full blur-lg" />
-                                        <div className="absolute top-4 left-4 bg-white/20 backdrop-blur-md border border-white/20 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
-                                            <LayoutTemplate size={12} /> {project.difficulty}
+                                        <div className="absolute top-4 left-4 bg-white/20 backdrop-blur-md border border-white/20 text-white text-[10px] font-black px-3 py-1 rounded-full flex items-center gap-1 shadow-sm uppercase tracking-widest">
+                                            <LayoutTemplate size={12} /> {project.difficulty || 'Intermediate'}
                                         </div>
                                     </div>
 
@@ -163,23 +173,11 @@ export default function ProjectsPage() {
                                         <h3 className="text-xl font-extrabold text-slate-800 mb-2 group-hover:text-indigo-600 transition-colors line-clamp-2">
                                             {project.title}
                                         </h3>
-                                        <p className="text-slate-500 font-medium text-sm mb-6 flex-1 line-clamp-3">
+                                        <p className="text-slate-500 font-medium text-sm mb-6 flex-1 line-clamp-3 leading-relaxed">
                                             {project.description}
                                         </p>
 
-                                        <div className="space-y-4">
-                                            {/* Skills Mapping Tag */}
-                                            <div>
-                                                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Targets Missing Skills:</p>
-                                                <div className="flex flex-wrap gap-1.5">
-                                                    {project.skills.map(s => (
-                                                        <span key={s} className="px-2.5 py-1 text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-md">
-                                                            {s}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            </div>
-
+                                        <div className="space-y-4 pt-4 border-t border-slate-50">
                                             <button
                                                 onClick={() => setSelectedProject(project)}
                                                 className="w-full py-3 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-bold rounded-xl border border-slate-200 hover:border-indigo-200 transition-all flex items-center justify-center gap-2"
@@ -190,6 +188,14 @@ export default function ProjectsPage() {
                                     </div>
                                 </div>
                             ))}
+                            {filteredProjects.length === 0 && (
+                                <div className="col-span-full py-20 text-center">
+                                    <div className="w-20 h-20 bg-slate-100 rounded-full mx-auto flex items-center justify-center mb-4">
+                                        <BriefcaseBusiness size={32} className="text-slate-300" />
+                                    </div>
+                                    <p className="text-slate-500 font-bold">No projects found. Try scanning your resume first!</p>
+                                </div>
+                            )}
                         </div>
 
                     </div>

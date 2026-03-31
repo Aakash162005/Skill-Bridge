@@ -126,9 +126,22 @@ export default function RoadmapPage() {
                                                     </span>
                                                 </div>
 
-                                                <h3 className="text-2xl font-black text-slate-800 mb-2 leading-tight">{step.title}</h3>
+                                                <h3 className="text-2xl font-black text-slate-800 mb-2 leading-tight">{step.title || `Week ${step.week}`}</h3>
                                                 <p className="text-slate-500 font-bold text-sm mb-4 uppercase tracking-wide opacity-80">{step.topic}</p>
-                                                <p className="text-slate-600 font-medium text-[15px] leading-relaxed mb-6">{step.description}</p>
+
+                                                {/* ✨ Task List */}
+                                                {step.tasks && step.tasks.length > 0 && (
+                                                    <div className="space-y-2 mb-6">
+                                                        {step.tasks.map((task: string, tIdx: number) => (
+                                                            <div key={tIdx} className="flex items-center gap-2.5 px-3 py-2 bg-indigo-50/50 border border-indigo-100 rounded-xl">
+                                                                <div className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                                                                <span className="text-[13px] font-semibold text-indigo-900">{task}</span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+
+                                                {step.description && <p className="text-slate-600 font-medium text-[15px] leading-relaxed mb-6">{step.description}</p>}
 
                                                 {/* 🔥 Recommended Courses/Resources */}
                                                 <div className="space-y-4">

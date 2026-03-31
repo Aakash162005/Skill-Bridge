@@ -12,6 +12,8 @@ export default function DashboardPage() {
     const [userName, setUserName] = useState('Aakash');
     const [userInitial, setUserInitial] = useState('A');
 
+    const [scannedData, setScannedData] = useState<any>(null);
+
     useEffect(() => {
         // Read the mock user info we set during Login/Registration
         const storedUser = localStorage.getItem('skillbridge_user');
@@ -19,16 +21,25 @@ export default function DashboardPage() {
             try {
                 const parsedNode = JSON.parse(storedUser);
                 if (parsedNode && parsedNode.name) {
-                    // Capitalize first letter of name from email
                     const formattedName = parsedNode.name.charAt(0).toUpperCase() + parsedNode.name.slice(1);
                     setUserName(formattedName);
                     setUserInitial(formattedName.charAt(0).toUpperCase());
                 }
-            } catch (e) {
-                console.error("Could not parse user info.");
-            }
+            } catch (e) { }
+        }
+
+        // Load Scanned Data
+        const storedScanned = localStorage.getItem('skillbridge_scanned_skills');
+        if (storedScanned) {
+            try {
+                setScannedData(JSON.parse(storedScanned));
+            } catch (e) { }
         }
     }, []);
+
+    const skillsCount = scannedData?.skills?.length || 0;
+    const missingCount = scannedData?.missing?.length || 0;
+    const matchVal = scannedData?.resume_score || Math.round((skillsCount / (skillsCount + missingCount)) * 100) || 0;
 
     return (
         <div className="flex h-screen bg-slate-50 text-slate-900 font-sans overflow-hidden">
@@ -74,15 +85,15 @@ export default function DashboardPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                         <StatCard
                             title="Total Skills"
-                            value="8"
-                            subtitle="Verified"
+                            value={skillsCount.toString()}
+                            subtitle="Extracted"
                             icon={<CheckCircle2 size={24} className="text-indigo-600" />}
                             bgColor="bg-indigo-50"
                             borderColor="border-indigo-100"
                         />
                         <StatCard
                             title="Missing Skills"
-                            value="4"
+                            value={missingCount.toString()}
                             subtitle="To Learn"
                             icon={<XCircle size={24} className="text-rose-600" />}
                             bgColor="bg-rose-50"
@@ -90,17 +101,17 @@ export default function DashboardPage() {
                         />
                         <StatCard
                             title="Job Readiness"
-                            value="65%"
-                            subtitle="+12% this week"
+                            value={`${matchVal}%`}
+                            subtitle={`${scannedData?.experience_level || 'Junior'} Level`}
                             icon={<TrendingUp size={24} className="text-emerald-600" />}
                             bgColor="bg-emerald-50"
                             borderColor="border-emerald-100"
                         />
                         <StatCard
-                            title="Tasks Completed"
-                            value="2"
-                            subtitle="Active: 1"
-                            icon={<Briefcase size={24} className="text-sky-600" />}
+                            title="Roadmap Steps"
+                            value={(scannedData?.roadmap?.length || 0).toString()}
+                            subtitle="Active Path"
+                            icon={<Map size={24} className="text-sky-600" />}
                             bgColor="bg-sky-50"
                             borderColor="border-sky-100"
                         />
@@ -121,11 +132,11 @@ export default function DashboardPage() {
 
                                 <div className="mb-8">
                                     <div className="flex justify-between text-sm font-bold mb-2">
-                                        <span className="text-slate-700">Overall Match</span>
-                                        <span className="text-indigo-600">65%</span>
+                                        <span className="text-slate-700">Domain Match ({scannedData?.domain || 'General'})</span>
+                                        <span className="text-indigo-600">{matchVal}%</span>
                                     </div>
                                     <div className="w-full bg-slate-100 rounded-full h-3 mb-2 overflow-hidden border border-slate-200/50">
-                                        <div className="bg-gradient-to-r from-indigo-500 to-sky-400 h-3 rounded-full" style={{ width: '65%' }}></div>
+                                        <div className="bg-gradient-to-r from-indigo-500 to-sky-400 h-3 rounded-full transition-all duration-1000" style={{ width: `${matchVal}%` }}></div>
                                     </div>
                                 </div>
 
@@ -134,21 +145,22 @@ export default function DashboardPage() {
                                         <h4 className="font-bold text-emerald-800 flex items-center gap-2 mb-4 text-sm">
                                             <CheckCircle2 size={16} /> Acquired Skills
                                         </h4>
-                                        <div className="flex flex-wrap gap-2">
-                                            <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg">Java</span>
-                                            <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg">HTML</span>
-                                            <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg">CSS</span>
-                                            <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg">SQL</span>
-                                        </div>
+                                        {(scannedData?.skills?.slice(0, 8) || ['No skills found']).map((s: any) => (
+                                            <span key={typeof s === 'object' ? s.name : s} className="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg truncate max-w-[120px]">
+                                                {typeof s === 'object' ? s.name : s}
+                                            </span>
+                                        ))}
                                     </div>
                                     <div className="bg-rose-50/50 border border-rose-100 rounded-2xl p-5">
                                         <h4 className="font-bold text-rose-800 flex items-center gap-2 mb-4 text-sm">
                                             <XCircle size={16} /> Missing Skills
                                         </h4>
                                         <div className="flex flex-wrap gap-2">
-                                            <span className="px-3 py-1 bg-rose-100 text-rose-700 text-xs font-bold rounded-lg">Spring Boot</span>
-                                            <span className="px-3 py-1 bg-rose-100 text-rose-700 text-xs font-bold rounded-lg">REST API</span>
-                                            <span className="px-3 py-1 bg-rose-100 text-rose-700 text-xs font-bold rounded-lg">Docker</span>
+                                            {(scannedData?.missing?.slice(0, 8) || ['Scan resume to see gaps']).map((s: any) => (
+                                                <span key={typeof s === 'object' ? s.name : s} className="px-3 py-1 bg-rose-100 text-rose-700 text-xs font-bold rounded-lg truncate max-w-[120px]">
+                                                    {typeof s === 'object' ? s.name : s}
+                                                </span>
+                                            ))}
                                         </div>
                                     </div>
                                 </div>
@@ -194,7 +206,7 @@ export default function DashboardPage() {
                                         />
                                         <path
                                             className="text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.8)] transition-all duration-1000 ease-out"
-                                            strokeDasharray="65, 100"
+                                            strokeDasharray={`${matchVal}, 100`}
                                             strokeWidth="3.5"
                                             strokeLinecap="round"
                                             stroke="currentColor"
@@ -203,14 +215,14 @@ export default function DashboardPage() {
                                         />
                                     </svg>
                                     <div className="absolute text-center">
-                                        <span className="text-4xl font-extrabold text-white">65%</span>
+                                        <span className="text-4xl font-extrabold text-white">{matchVal}%</span>
                                     </div>
                                 </div>
 
                                 <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
                                     <p className="text-indigo-100 text-sm font-bold flex items-center justify-center gap-1.5">
                                         <Sparkles size={16} className="text-amber-300" />
-                                        You are close! Improve 3 more skills.
+                                        {matchVal > 70 ? 'Industry Ready!' : `Improve ${missingCount} more skills.`}
                                     </p>
                                 </div>
                             </div>
@@ -224,9 +236,12 @@ export default function DashboardPage() {
                                 </div>
 
                                 <div className="relative border-l-2 border-indigo-100 ml-3 space-y-6 mb-8">
-                                    <RoadmapStep number="1" title="Learn Spring Boot" status="current" />
-                                    <RoadmapStep number="2" title="Build REST API" status="upcoming" />
-                                    <RoadmapStep number="3" title="Create Fullstack Project" status="upcoming" />
+                                    {(scannedData?.roadmap?.slice(0, 3) || []).map((step: any, idx: number) => (
+                                        <RoadmapStep key={idx} number={(idx + 1).toString()} title={step.topic || step.title} status={idx === 0 ? 'current' : 'upcoming'} />
+                                    ))}
+                                    {(!scannedData?.roadmap || scannedData.roadmap.length === 0) && (
+                                        <p className="text-sm text-slate-400 italic font-medium">Scan resume to see your path.</p>
+                                    )}
                                 </div>
 
                                 <button className="w-full py-3 px-4 bg-indigo-50 text-indigo-700 font-bold rounded-xl hover:bg-indigo-100 transition-colors border border-indigo-100 flex items-center justify-center gap-2">
@@ -323,7 +338,9 @@ function RoadmapStep({ number, title, status }: any) {
                 {number}
             </div>
             <div>
-                <h4 className={`font-bold ${isCurrent ? 'text-indigo-700' : 'text-slate-600'}`}>{title}</h4>
+                <h4 className={`font-bold ${isCurrent ? 'text-indigo-700' : 'text-slate-600'}`}>
+                    {typeof title === 'object' ? (title.topic || title.title || 'Step') : title}
+                </h4>
                 {isCurrent && <p className="text-xs text-slate-500 mt-1 font-semibold">In Progress</p>}
             </div>
         </div>
